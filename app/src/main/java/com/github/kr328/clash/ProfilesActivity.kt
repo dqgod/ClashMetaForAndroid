@@ -40,7 +40,6 @@ class ProfilesActivity : BaseActivity<ProfilesDesign>() {
                 }
                 design.requests.onReceive {
                     when (it) {
-                        ProfilesDesign.Request.EditGlobalScript -> editGlobalScript()
                         ProfilesDesign.Request.Create ->
                             startActivity(NewProfileActivity::class.intent)
                         ProfilesDesign.Request.UpdateAll ->
