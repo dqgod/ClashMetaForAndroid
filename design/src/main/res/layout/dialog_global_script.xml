@@ -14,14 +14,18 @@
             android:layout_height="wrap_content" android:text="@string/script_fetch" />
     </LinearLayout>
     <ScrollView android:id="@+id/script_scroll" android:layout_width="match_parent"
-        android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true"
+        android:layout_height="300dp" android:layout_weight="1" android:fillViewport="true"
+        android:layout_marginTop="8dp" android:layout_marginBottom="4dp"
+        android:addStatesFromChildren="true" android:background="@drawable/script_editor_frame"
+        android:padding="2dp"
         android:fadeScrollbars="false" android:scrollbars="vertical"
         android:scrollbarStyle="insideInset" android:scrollbarSize="6dp">
         <EditText android:id="@+id/script_source" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:gravity="top|start" android:scrollbars="none"
-            android:fontFamily="monospace" android:textSize="14sp" android:padding="8dp"
+            android:fontFamily="monospace" android:textSize="14sp" android:padding="10dp"
+            android:background="@null" android:minLines="6"
             android:inputType="textMultiLine|textNoSuggestions"
-            android:hint="function main(config, profileName) { return config }" />
+            android:hint="@string/script_body_hint" />
     </ScrollView>
     <TextView android:id="@+id/script_status" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:maxLines="3" android:ellipsize="end" android:accessibilityLiveRegion="polite" />

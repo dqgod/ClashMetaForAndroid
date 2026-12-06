@@ -210,10 +210,7 @@ private class ScriptLibraryDialog(private val activity: ProvidersActivity, priva
         val editor = builder.create()
         editor.setOnDismissListener { job?.cancel() }
         editor.show()
-        editor.window?.apply {
-            setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-            setLayout(attributes.width, WindowManager.LayoutParams.MATCH_PARENT)
-        }
+        editor.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         val save = editor.getButton(AlertDialog.BUTTON_POSITIVE)
         val delete = editor.getButton(AlertDialog.BUTTON_NEUTRAL)
         val controls = listOf(name, url, source, fetch, save, delete)
