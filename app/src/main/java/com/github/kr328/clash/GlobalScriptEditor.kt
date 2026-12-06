@@ -3,7 +3,11 @@ package com.github.kr328.clash
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
-import android.widget.Toast
+import com.github.kr328.clash.core.Clash
+import com.github.kr328.clash.util.withProfile
+import com.github.kr328.clash.service.util.importedDir
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.ensureActive
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SwitchCompat
 import com.github.kr328.clash.core.bridge.Bridge
@@ -64,18 +68,24 @@ private fun ProfilesActivity.downloadScript(address: String): String {
     }
 }
 
-private fun ProfilesActivity.validate(source: String) {
+private suspend fun ProfilesActivity.validate(source: String, withActiveProfile: Boolean) {
     require(source.isNotBlank()) { getString(R.string.script_empty) }
     require('\u0000' !in source && source.toByteArray().size <= maxBytes) { getString(R.string.script_invalid_file) }
-    Bridge.nativeValidateScript(source)?.let { throw IllegalArgumentException(it) }
+    val profile = if (withActiveProfile) withProfile { queryActive() } else null
+    Clash.setAgeSecretKey(profile?.ageSecretKey)
+    val path = profile?.let { importedDir.resolve(it.uuid.toString()).absolutePath }
+    Bridge.nativeValidateScript(source, path, profile?.name)?.let { throw IllegalArgumentException(it) }
 }
 
 internal suspend fun ProfilesActivity.editGlobalScript() {
+    var readError: String? = null
     val saved = try {
         withContext(Dispatchers.IO) { GlobalScript.read(this@editGlobalScript) }
-    } catch (e: java.io.IOException) {
-        Toast.makeText(this, e.localizedMessage, Toast.LENGTH_LONG).show()
-        return
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        readError = e.localizedMessage ?: e.toString()
+        GlobalScript(false, "", "")
     }
     val view = layoutInflater.inflate(R.layout.dialog_global_script, null)
     val enabled = view.findViewById<SwitchCompat>(R.id.script_enabled)
@@ -83,6 +93,7 @@ internal suspend fun ProfilesActivity.editGlobalScript() {
     val source = view.findViewById<EditText>(R.id.script_source)
     val fetch = view.findViewById<Button>(R.id.script_fetch)
     val status = view.findViewById<TextView>(R.id.script_status)
+    status.text = readError
     enabled.isChecked = saved.enabled
     url.setText(saved.url)
     source.setText(saved.source)
@@ -111,12 +122,15 @@ internal suspend fun ProfilesActivity.editGlobalScript() {
             try {
                 val script = withContext(Dispatchers.IO) {
                     val text = if (download) downloadScript(address) else current
-                    if (active || download) validate(text)
-                    if (persist) GlobalScript(active, address, text).save(this@editGlobalScript)
+                    if (active || download) validate(text, persist && active)
                     text
                 }
                 if (persist) {
-                    sendOverrideChanged()
+                    ensureActive()
+                    withContext(NonCancellable + Dispatchers.IO) {
+                        GlobalScript(active, address, script).save(this@editGlobalScript)
+                        sendOverrideChanged()
+                    }
                     dialog.dismiss()
                 } else {
                     source.setText(script)

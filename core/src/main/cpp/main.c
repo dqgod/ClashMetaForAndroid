@@ -246,9 +246,11 @@ Java_com_github_kr328_clash_core_bridge_Bridge_nativeFetchAndValid(JNIEnv *env, 
 
 JNIEXPORT jstring JNICALL
 Java_com_github_kr328_clash_core_bridge_Bridge_nativeValidateScript(JNIEnv *env, jobject thiz,
-                                                                     jstring script) {
+                                                                     jstring script, jstring path, jstring name) {
     scoped_string _script = get_string(script);
-    scoped_string error = validateScript(_script);
+    scoped_string _path = path ? get_string(path) : NULL;
+    scoped_string _name = name ? get_string(name) : NULL;
+    scoped_string error = validateScript(_script, _path, _name);
     return error ? new_string(error) : NULL;
 }
 

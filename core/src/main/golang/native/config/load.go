@@ -1,17 +1,17 @@
 package config
 
 import (
-	"cfa/native/extension"
 	"fmt"
-	"github.com/metacubex/mihomo/component/age"
 	"os"
 	P "path"
 	"runtime"
 	"strings"
 
 	"cfa/native/app"
+	"cfa/native/extension"
 
 	"github.com/metacubex/mihomo/common/yaml"
+	"github.com/metacubex/mihomo/component/age"
 	"github.com/metacubex/mihomo/config"
 	"github.com/metacubex/mihomo/hub"
 	"github.com/metacubex/mihomo/log"
@@ -70,6 +70,19 @@ func Parse(rawConfig *config.RawConfig) (*config.Config, error) {
 	}
 
 	return cfg, nil
+}
+
+func ValidateProfileScript(path, profileName, script string) error {
+	raw, err := UnmarshalAndPatch(path, profileName, script)
+	if err != nil {
+		return err
+	}
+	cfg, err := Parse(raw)
+	if err != nil {
+		return err
+	}
+	destroyProviders(cfg)
+	return nil
 }
 
 func Load(path, profileName, script string) error {

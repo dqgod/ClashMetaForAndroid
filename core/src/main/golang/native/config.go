@@ -51,7 +51,10 @@ func load(completable unsafe.Pointer, path, profileName, script C.c_string) {
 }
 
 //export validateScript
-func validateScript(script C.c_string) *C.char {
+func validateScript(script, path, name C.c_string) *C.char {
+	if path != nil {
+		return marshalString(config.ValidateProfileScript(C.GoString(path), C.GoString(name), C.GoString(script)))
+	}
 	return marshalString(extension.Validate(C.GoString(script)))
 }
 

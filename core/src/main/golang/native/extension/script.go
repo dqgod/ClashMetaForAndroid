@@ -2,13 +2,13 @@
 package extension
 
 import (
-	"encoding/json"
+	"bytes"
 	"errors"
 	"time"
 
 	"github.com/dop251/goja"
 	"github.com/dop251/goja/parser"
-	"go.yaml.in/yaml/v3"
+	"github.com/goccy/go-yaml"
 )
 
 func withMain(source string, run func(*goja.Runtime, goja.Value) error) error {
@@ -25,7 +25,10 @@ func withMain(source string, run func(*goja.Runtime, goja.Value) error) error {
 	if _, err := vm.RunScript("global-extension.js", source); err != nil {
 		return err
 	}
-	fn := vm.Get("main")
+	fn, err := vm.RunString("typeof main === 'undefined' ? undefined : main")
+	if err != nil {
+		return err
+	}
 	_, ok := goja.AssertFunction(fn)
 	if !ok {
 		return errors.New("expected function main(config, profileName)")
@@ -38,16 +41,16 @@ func Validate(source string) error {
 }
 
 func Apply(source string, data []byte, profileName string) ([]byte, error) {
-	cfg := map[string]any{}
-	if err := yaml.Unmarshal(data, &cfg); err != nil {
-		return nil, err
-	}
-	if cfg == nil {
-		cfg = map[string]any{}
-	}
-	input, err := json.Marshal(cfg)
+	input, err := yaml.YAMLToJSON(data)
 	if err != nil {
 		return nil, err
+	}
+	input = bytes.TrimSpace(input)
+	if bytes.Equal(input, []byte("null")) || len(input) == 0 {
+		input = []byte("{}")
+	}
+	if input[0] != '{' {
+		return nil, errors.New("expected a configuration mapping")
 	}
 
 	var output []byte
