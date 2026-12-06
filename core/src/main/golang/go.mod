@@ -3,6 +3,8 @@ module cfa
 go 1.20
 
 require (
+	github.com/dop251/goja v0.0.0-20250630131328-58d95d85e994
+	github.com/go-sourcemap/sourcemap v2.1.3+incompatible // indirect
 	github.com/dlclark/regexp2 v1.12.0
 	github.com/metacubex/mihomo v1.7.0
 	golang.org/x/sync v0.11.0
@@ -129,7 +131,7 @@ require (
 	github.com/yosida95/uritemplate/v3 v3.0.2 // indirect
 	gitlab.com/go-extension/aes-ccm v0.0.0-20230221065045-e58665ef23c7 // indirect
 	gitlab.com/yawning/bsaes.git v0.0.0-20190805113838-0a714cd429ec // indirect
-	go.yaml.in/yaml/v3 v3.0.5 // indirect
+	go.yaml.in/yaml/v3 v3.0.5
 	go4.org/mem v0.0.0-20240501181205-ae6ca9944745 // indirect
 	go4.org/netipx v0.0.0-20260823151212-3075585bcbeb // indirect
 	golang.org/x/crypto v0.33.0 // indirect

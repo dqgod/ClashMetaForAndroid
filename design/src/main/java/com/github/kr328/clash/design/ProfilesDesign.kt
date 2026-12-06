@@ -30,6 +30,7 @@ class ProfilesDesign(context: Context) : Design<ProfilesDesign.Request>(context)
     sealed class Request {
         object UpdateAll : Request()
         object Create : Request()
+        object EditGlobalScript : Request()
         data class Active(val profile: Profile) : Request()
         data class Update(val profile: Profile) : Request()
         data class Edit(val profile: Profile) : Request()
@@ -112,6 +113,10 @@ class ProfilesDesign(context: Context) : Design<ProfilesDesign.Request>(context)
     fun finishUpdateAll() {
         allUpdating = false;
         changeUpdateAllButtonStatus()
+    }
+
+    fun requestGlobalScript() {
+        requests.trySend(Request.EditGlobalScript)
     }
 
     fun requestCreate() {

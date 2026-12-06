@@ -1,0 +1,10 @@
+<resources>
+    <string name="global_extension_script">Global extension script</string>
+    <string name="script_github_url">GitHub file URL (optional)</string>
+    <string name="script_fetch">Fetch from GitHub</string>
+    <string name="script_fetching">Fetching script…</string>
+    <string name="script_fetched">Script fetched. Save to apply.</string>
+    <string name="script_invalid_url">Enter a public GitHub file URL (blob or raw).</string>
+    <string name="script_invalid_file">The script must be a UTF-8 JavaScript file of 1 MiB or less.</string>
+    <string name="script_empty">Paste a script or fetch one from GitHub.</string>
+</resources>

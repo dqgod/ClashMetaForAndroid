@@ -1,0 +1,10 @@
+<resources>
+    <string name="global_extension_script">全局扩展脚本</string>
+    <string name="script_github_url">GitHub 文件地址（可选）</string>
+    <string name="script_fetch">从 GitHub 拉取</string>
+    <string name="script_fetching">正在拉取脚本…</string>
+    <string name="script_fetched">已拉取脚本，保存后生效。</string>
+    <string name="script_invalid_url">请输入公开的 GitHub 文件地址（blob 或 raw）。</string>
+    <string name="script_invalid_file">脚本须为 UTF-8 编码的 JavaScript 文件，最大 1 MiB。</string>
+    <string name="script_empty">请粘贴脚本或从 GitHub 拉取。</string>
+</resources>

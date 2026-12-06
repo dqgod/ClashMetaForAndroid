@@ -1,6 +1,9 @@
 package config
 
 import (
+	"cfa/native/extension"
+	"fmt"
+	"github.com/metacubex/mihomo/component/age"
 	"os"
 	P "path"
 	"runtime"
@@ -29,12 +32,23 @@ func logDns(cfg *config.RawConfig) {
 	}
 }
 
-func UnmarshalAndPatch(profilePath string) (*config.RawConfig, error) {
+func UnmarshalAndPatch(profilePath, profileName, script string) (*config.RawConfig, error) {
 	configPath := P.Join(profilePath, "config.yaml")
 
 	configData, err := os.ReadFile(configPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if script != "" {
+		plain, err := age.DecryptBytes(configData)
+		if err != nil {
+			return nil, err
+		}
+		configData, err = extension.Apply(script, plain, profileName)
+		if err != nil {
+			return nil, fmt.Errorf("global extension script: %w", err)
+		}
 	}
 
 	rawConfig, err := config.UnmarshalRawConfig(configData)
@@ -58,8 +72,8 @@ func Parse(rawConfig *config.RawConfig) (*config.Config, error) {
 	return cfg, nil
 }
 
-func Load(path string) error {
-	rawCfg, err := UnmarshalAndPatch(path)
+func Load(path, profileName, script string) error {
+	rawCfg, err := UnmarshalAndPatch(path, profileName, script)
 	if err != nil {
 		log.Errorln("Load %s: %s", path, err.Error())
 
