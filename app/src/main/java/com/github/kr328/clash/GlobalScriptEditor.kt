@@ -158,12 +158,14 @@ private class ScriptLibraryDialog(private val activity: ProvidersActivity, priva
             withContext(Dispatchers.IO) { activity.validate(next.selected!!.source, true) }
         }
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        withContext(NonCancellable + Dispatchers.IO) {
-            next.save(activity)
-            if (apply) activity.sendOverrideChanged()
+        withContext(NonCancellable) {
+            withContext(Dispatchers.IO) {
+                next.save(activity)
+                if (apply) activity.sendOverrideChanged()
+            }
+            library = next
+            refresh()
         }
-        library = next
-        refresh()
     }
 
     private fun select(next: GlobalScript) {
@@ -207,8 +209,11 @@ private class ScriptLibraryDialog(private val activity: ProvidersActivity, priva
         if (entry != null) builder.setNeutralButton(R.string.delete, null)
         val editor = builder.create()
         editor.setOnDismissListener { job?.cancel() }
-        editor.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         editor.show()
+        editor.window?.apply {
+            setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            setLayout(attributes.width, WindowManager.LayoutParams.MATCH_PARENT)
+        }
         val save = editor.getButton(AlertDialog.BUTTON_POSITIVE)
         val delete = editor.getButton(AlertDialog.BUTTON_NEUTRAL)
         val controls = listOf(name, url, source, fetch, save, delete)
